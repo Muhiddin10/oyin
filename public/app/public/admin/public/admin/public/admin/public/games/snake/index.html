@@ -1,0 +1,33 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Snake</title>
+<style>
+	body {
+		margin: 0;
+		background: #111
+	}
+
+	canvas {
+		display: block;
+		margin: auto
+	}
+</style>
+<canvas id="c" width="400" height="400"></canvas>
+<script>
+	const ctx = document.getElementById('c').getContext('2d')
+	let s = snake = [[8, 8]], dx = dy = 0, fx = fy = 5, scale = 20, tail
+	function draw() {
+		ctx.fillStyle = '#111'; ctx.fillRect(0, 0, 400, 400)
+		ctx.fillStyle = 'lime'; snake.forEach(p => ctx.fillRect(p[0] * scale, p[1] * scale, scale - 2, scale - 2))
+		ctx.fillStyle = 'red'; ctx.fillRect(fx * scale, fy * scale, scale - 2, scale - 2)
+	}
+	function step() {
+		tail = snake.pop()
+		snake.unshift([snake[0][0] + dx, snake[0][1] + dy])
+		if (snake[0][0] < 0 || snake[0][0] > 19 || snake[0][1] < 0 || snake[0][1] > 19) snake = [tail]
+		if (snake[0][0] == fx && snake[0][1] == fy) { fx = ~~(Math.random() * 20); fy = ~~(Math.random() * 20); snake.push(tail) }
+		draw()
+	}
+	document.onkeydown = e => { if (e.keyCode == 37 && dx == 0) { dx = -1; dy = 0 } if (e.keyCode == 38 && dy == 0) { dx = 0; dy = -1 } if (e.keyCode == 39 && dx == 0) { dx = 1; dy = 0 } if (e.keyCode == 40 && dy == 0) { dx = 0; dy = 1 } }
+	setInterval(step, 100);
+</script>

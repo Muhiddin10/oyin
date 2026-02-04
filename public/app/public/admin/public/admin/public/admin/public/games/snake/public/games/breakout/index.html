@@ -1,0 +1,38 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Breakout</title>
+<style>
+	body {
+		margin: 0;
+		background: #000
+	}
+
+	canvas {
+		display: block;
+		margin: auto
+	}
+</style>
+<canvas id="c" width="480" height="320"></canvas>
+<script>
+	const ctx = document.getElementById('c').getContext('2d')
+	let paddle = { x: 200, w: 80, h: 10 }, ball = { x: 240, y: 260, r: 8, dx: 3, dy: -3 }, bricks = [], row, col
+	for (row = 0; row < 5; row++)for (col = 0; col < 8; col++)bricks.push({ x: col * 60 + 30, y: row * 20 + 30, w: 55, h: 15, alive: 1 })
+	function draw() {
+		ctx.fillStyle = '#000'; ctx.fillRect(0, 0, 480, 320)
+		ctx.fillStyle = '#0f0'; ctx.fillRect(paddle.x, 310, paddle.w, paddle.h)
+		ctx.beginPath(); ctx.arc(ball.x, ball.y, ball.r, 0, Math.PI * 2); ctx.fillStyle = '#fff'; ctx.fill()
+		bricks.forEach(b => { if (b.alive) { ctx.fillStyle = '#f00'; ctx.fillRect(b.x, b.y, b.w, b.h) } })
+	}
+	function loop() {
+		draw()
+		ball.x += ball.dx; ball.y += ball.dy
+		if (ball.x < ball.r || ball.x > 480 - ball.r) ball.dx *= -1
+		if (ball.y < ball.r) ball.dy *= -1
+		if (ball.y > 320 - ball.r) { ball.y = 260; ball.dy = -3 }
+		if (ball.y > 310 - ball.r && ball.x > paddle.x && ball.x < paddle.x + paddle.w) ball.dy *= -1
+		bricks.forEach(b => { if (b.alive && ball.x > b.x && ball.x < b.x + b.w && ball.y > b.y && ball.y < b.y + b.h) { b.alive = 0; ball.dy *= -1 } })
+		requestAnimationFrame(loop)
+	}
+	document.onmousemove = e => paddle.x = e.clientX - c.offsetLeft - paddle.w / 2
+	loop();
+</script>
